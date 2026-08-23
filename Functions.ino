@@ -1,7 +1,9 @@
+#include "common.h"
+
 /*
  * This function reads the PPM signal and updates the global variable ppmValues with the values for the channels that we care about.
  * After loading ppmValues this function also updates the global variable lastRead which is used to control how often this function
- * runs and also to determine if we have a valid singal.
+ * runs and also to determine if we have a valid signal.
  * 
  * This function should only run after a certain ammount of time (defined by MIN_TIME_BETWEEN_PPM_READS) has passed since the last read
  * because it takes so long to run. This makes sure that we don't spend all of our time reading PPM values and don't leave any
@@ -42,14 +44,36 @@ bool ValidSignal() {
 
 
 void SetOperatingMode() {
+  static byte lastOperatingMode = 0;
+
   if (!ValidSignal()) operatingMode = 0;                                                         // Mode 0 - Lost signal
   else if (ppmValues[CHANNEL_MODE] <= 333) operatingMode = 1;                                    // Mode 1 - Off     
   else if (ppmValues[CHANNEL_MODE] > 333 && ppmValues[CHANNEL_MODE] < 666) operatingMode = 2;    // Mode 2 - LOS
   else if (ppmValues[CHANNEL_MODE] >= 666) operatingMode = 3;                                    // Mode 3 - Patterns       
+
+  // Update lastOperatingMode if it has changed
+  if (operatingMode != lastOperatingMode) {
+    lastOperatingMode = operatingMode;
+    Serial.print("Operating mode changed to: ");
+    Serial.println(operatingMode);
+  }
 }
 
 
 void SetPattern() {
-  patternNumber = (ppmValues[CHANNEL_PATTERN] / 200) + 1;
-  if (patternNumber == 6) patternNumber = 5;  // Handle values outside of the expected range
+  static byte lastPatternNumber = 0;
+  
+  // Map ppmValues[CHANNEL_PATTERN] to a pattern number between 1 and 6
+  // This lines up with the 6 position switch on the Radiomaster TX16S
+  patternNumber = ((ppmValues[CHANNEL_PATTERN] + 100) / 200) + 1;
+  if (patternNumber >= 7) patternNumber = 6;  // Handle values outside of the expected range
+
+  // Update lastPatternNumber if it has changed
+  if (patternNumber != lastPatternNumber) {
+    lastPatternNumber = patternNumber;
+    Serial.print("Pattern number changed to: ");
+    Serial.print(patternNumber);
+    Serial.print(", ppmValue: ");
+    Serial.println(ppmValues[CHANNEL_PATTERN]);
+  }
 }
