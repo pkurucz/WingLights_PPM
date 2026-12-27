@@ -18,15 +18,14 @@ CRGB bottomRightLEDs[BOTTOM_LED_COUNT];
   
 
 void setup() {
-  // Initialize PPM input pin
-  pinMode(RC_INPUT_PIN, INPUT_PULLUP);
-
   // Initialize serial communication for debugging
   Serial.begin(115200);
 
   // Display the build version and date
   Serial.print("WingLights Build version: ");
   Serial.println(__DATE__ " " __TIME__);
+
+  InitRCInput();
 
   // Initialize FastLED
   FastLED.addLeds<LED_TYPE, TOP_LEFT_LED_OUTPUT_PIN, COLOR_ORDER>(topLeftLEDs, TOP_LED_COUNT);

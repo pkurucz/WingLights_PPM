@@ -2,6 +2,25 @@
 #define COMMON_H
 
 
+// RC input protocol. Select exactly one.
+#define RC_PROTOCOL_PPM  1
+#define RC_PROTOCOL_SBUS 2
+#define RC_PROTOCOL_CRSF 3
+#define RC_PROTOCOL RC_PROTOCOL_PPM
+
+// WARNING: The SBUS and CRSF decoder paths have not been tested on hardware.
+
+// Pin 0 / RXI is the hardware RX pin on the ATmega32U4. It is shared by SBUS
+// and CRSF. CRSF RX-only mode never opens a serial transmitter.
+#define RC_SERIAL_RX_PIN 0
+
+// Standard SBUS uses 100000 baud, 8 data bits, even parity, 2 stop bits.
+// SBUS_INVERTED describes the electrical line; the ATmega32U4 hardware UART
+// cannot invert the line in software. Inverted SBUS therefore requires an
+// external UART-level inverter before pin 0. Set this to 0 for a receiver or
+// inverter circuit that already presents a non-inverted UART signal.
+#define SBUS_INVERTED 1
+
 // Define constants - everything that may need to be changed to port this to a different setup should be here
 #define MIN_TIME_BETWEEN_PPM_READS 250  // Minimum time between PPM signal reads in milliseconds
 
